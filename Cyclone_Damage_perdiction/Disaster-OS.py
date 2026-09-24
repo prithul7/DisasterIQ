@@ -10,6 +10,7 @@ import cv2
 import os
 import random
 import smtplib
+from pathlib import Path
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import pydeck as pdk
@@ -22,11 +23,12 @@ SENDER_PASSWORD = st.secrets.get("SENDER_PASSWORD", "")
 st.set_page_config(page_title="DisasterOS: Integrated Response System", layout="wide", page_icon="🛰️")
 
 # PATHS
-TRACK_MODEL_PATH = r"C:\Cyclone_Damage_perdiction\pro_cyclone_model.h5"
-SCALER_PATH = r"C:\Cyclone_Damage_perdiction\cyclone_scaler.pkl"
-DAMAGE_MODEL_PATH = r"C:\Cyclone_Damage_perdiction\damage_model_balanced.h5"
-DISTRICTS_PATH = r"C:\Cyclone_Damage_perdiction\odisha_districts1.csv"
-IMAGE_DIR = r"C:\Cyclone_Damage_perdiction\Dataset" # For simulating satellite feed
+BASE_DIR = Path(__file__).resolve().parent
+TRACK_MODEL_PATH = BASE_DIR / "pro_cyclone_model.h5"
+SCALER_PATH = BASE_DIR / "cyclone_scaler.pkl"
+DAMAGE_MODEL_PATH = BASE_DIR / "damage_model_balanced.h5"
+DISTRICTS_PATH = BASE_DIR / "odisha_districts1.csv"
+IMAGE_DIR = BASE_DIR / "dataset"  # For simulating satellite feed
 
 # COST CONSTANTS
 AVG_HOUSE_VALUE = 500000  # ₹5 Lakhs
