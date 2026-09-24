@@ -14,9 +14,9 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import pydeck as pdk
 
-# --- EMAIL CONFIGURATION (MUST FILL THIS) ---
-SENDER_EMAIL = "harshitranjan.f@gmail.com"  # <--- REPLACE WITH YOUR EMAIL
-SENDER_PASSWORD = "aiii mnvv roey wlkb"  # <--- REPLACE WITH YOUR GMAIL APP PASSWORD
+# --- EMAIL CONFIGURATION ---
+SENDER_EMAIL = st.secrets.get("SENDER_EMAIL", "")
+SENDER_PASSWORD = st.secrets.get("SENDER_PASSWORD", "")
 
 # --- CONFIGURATION ---
 st.set_page_config(page_title="DisasterOS: Integrated Response System", layout="wide", page_icon="🛰️")
@@ -50,6 +50,9 @@ except Exception as e:
 
 def send_alert_email(recipient_email, district, loss, displaced, resources):
     try:
+        if not SENDER_EMAIL or not SENDER_PASSWORD:
+            return "Email settings are missing. Add SENDER_EMAIL and SENDER_PASSWORD to .streamlit/secrets.toml."
+
         # Create Message
         msg = MIMEMultipart()
         msg['From'] = SENDER_EMAIL
@@ -400,4 +403,4 @@ if st.session_state['simulation_step'] == 3 and st.session_state['selected_distr
                         st.toast("Email Dispatched", icon="📨")
                     else:
                         st.error(f"❌ Email Failed: {result}")
-                        st.info("Tip: Did you set your SENDER_EMAIL and APP PASSWORD in the script?")
+                        st.info("Tip: Set SENDER_EMAIL and SENDER_PASSWORD in .streamlit/secrets.toml.")
