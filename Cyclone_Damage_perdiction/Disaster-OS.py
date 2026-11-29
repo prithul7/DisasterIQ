@@ -16,8 +16,19 @@ from email.mime.multipart import MIMEMultipart
 import pydeck as pdk
 
 # --- EMAIL CONFIGURATION ---
-SENDER_EMAIL = st.secrets.get("SENDER_EMAIL", "")
-SENDER_PASSWORD = st.secrets.get("SENDER_PASSWORD", "")
+def get_secret(name):
+    value = os.getenv(name)
+    if value:
+        return value
+
+    try:
+        return st.secrets.get(name, "")
+    except Exception:
+        return ""
+
+
+SENDER_EMAIL = get_secret("SENDER_EMAIL")
+SENDER_PASSWORD = get_secret("SENDER_PASSWORD")
 
 # --- CONFIGURATION ---
 st.set_page_config(page_title="DisasterOS: Integrated Response System", layout="wide", page_icon="🛰️")
@@ -53,7 +64,7 @@ except Exception as e:
 def send_alert_email(recipient_email, district, loss, displaced, resources):
     try:
         if not SENDER_EMAIL or not SENDER_PASSWORD:
-            return "Email settings are missing. Add SENDER_EMAIL and SENDER_PASSWORD to .streamlit/secrets.toml."
+            return "Email settings are missing. Add SENDER_EMAIL and SENDER_PASSWORD to local secrets or deployment variables."
 
         # Create Message
         msg = MIMEMultipart()
@@ -130,8 +141,8 @@ if st.session_state['simulation_step'] >= 1:
     col1, col2 = st.columns([3, 1])
     
     with col1:
-        # MAP SETUP - CHANGED TO WHITE/CLEAR STYLE
-        m = folium.Map(location=[19.0, 86.0], zoom_start=6, tiles="CartoDB positron")
+        # MAP SETUP - OSM tiles (CartoDB now rejects requests without an API key)
+        m = folium.Map(location=[19.0, 86.0], zoom_start=6, tiles="OpenStreetMap")
         
         # If simulation triggered, Run Prediction
         if st.session_state['simulation_step'] >= 2:
@@ -244,8 +255,8 @@ if st.session_state['simulation_step'] == 3 and st.session_state['selected_distr
             
             # Display in UI
             c1, c2 = st.columns(2)
-            c1.image(pre_path, caption="Before", use_column_width=True)
-            c2.image(post_path, caption="After", use_column_width=True)
+            c1.image(pre_path, caption="Before", width="stretch")
+            c2.image(post_path, caption="After", width="stretch")
             
             # AI Inference
             ai_pre = preprocess_input(cv2.resize(img_pre, (128,128)).astype(np.float32))

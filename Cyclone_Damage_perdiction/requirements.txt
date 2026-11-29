@@ -1,0 +1,10 @@
+streamlit==1.64.0
+pandas==3.0.6
+numpy==2.5.3
+folium==0.20.0
+streamlit-folium==0.27.4
+tensorflow==2.21.0
+joblib==1.6.0
+opencv-python-headless==5.0.0.93
+pydeck==0.9.3
+scikit-learn==1.9.1
